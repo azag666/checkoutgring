@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pagamento</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            --bg-dark: #121826;
+            --bg-card: #1d2333;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --accent: #3b82f6;
+            --accent-dark: #2563eb;
+            --success: #22c55e;
+            --border-color: #374151;
+            --yellow-timer: #facc15;
+            --yellow-timer-bg: rgba(250, 204, 21, 0.1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: var(--text-primary);
+        }
+        .container {
+            background-color: var(--bg-card);
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,.3), 0 4px 6px -4px rgba(0,0,0,.3);
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=870&q=80') center center/cover;
+            position: relative;
+        }
+        .header-overlay {
+            background: linear-gradient(to top, var(--bg-card) 0%, rgba(29, 35, 51, 0) 100%);
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+        }
+        .creator-profile {
+            position: relative;
+            z-index: 1;
+        }
+        #creator-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--bg-card);
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        #creator-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .main-content { padding: 1.5rem; }
+        .product-info h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+        }
+        #product-price-brl {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        .payment-method-selection h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        .btn {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0.875rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0,0,0,.2),0 1px 2px -1px rgba(0,0,0,.2);
+            margin-bottom: 0.75rem;
+        }
+        .btn:hover { background-color: var(--accent-dark); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .btn:disabled { background-color: #4b5563; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-green { background-color: var(--success); }
+        .btn-secondary { background-color: var(--border-color); color: var(--text-primary); }
+        .btn-secondary:hover { background-color: #4b5563; }
+        .pix-section, .stripe-section { display: none; animation: fadeIn 0.5s ease; }
+        .timer { background-color: var(--yellow-timer-bg); color: var(--yellow-timer); font-weight: 600; padding: .5rem 1rem; border-radius: 99px; display: inline-block; margin-bottom: 1rem; font-size: 0.875rem; }
+        #qr-code-img { border-radius: 0.5rem; max-width: 100%; width: 256px; height: 256px; margin: 0 auto; display: block; background-color: white; padding: 10px; }
+        .pix-code-wrapper { background-color: var(--bg-dark); padding: 0.75rem 1rem; border-radius: 0.5rem; margin-top: 1rem; word-break: break-all; text-align: left; font-size: 0.8rem; position: relative; border: 1px solid var(--border-color); }
+        #copy-btn { position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%); background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.3rem 0.6rem; border-radius: 0.375rem; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        #copy-btn:hover { background-color: #374151; }
+        #copy-feedback { color: var(--success); font-weight: 500; margin-top: .5rem; height: 18px; font-size: 0.875rem; }
+        .instructions { margin-top: 1.5rem; text-align: left; font-size: 0.9rem; }
+        .step { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .step-number { background-color: var(--accent); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 0.875rem; flex-shrink: 0; margin-top: 2px; }
+        .footer { padding: 1.5rem; color: var(--text-secondary); font-size: .8rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; border-top: 1px solid var(--border-color); }
+        .hidden { display: none; }
+        .loader { width: 20px; height: 20px; border: 2px solid #fff; border-bottom-color: transparent; border-radius: 50%; display: inline-block; box-sizing: border-box; animation: rotation 1s linear infinite; }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+     <script>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '770727802372889');
+        fbq('init', '1817379038816925');
+        fbq('track', 'PageView');
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-overlay"></div>
+            <div class="creator-profile">
+                <img id="creator-avatar" src="https://via.placeholder.com/80" alt="Foto do Vendedor">
+                <h1 id="creator-name">Nome do Criador/Produto</h1>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="payment-method-selection">
+                <div class="product-info">
+                    <h2 id="product-name">Você está adquirindo: VIP</h2>
+                    <p id="product-price-brl">R$ 0,00</p>
+                </div>
+                <div class="payment-method-options">
+                    <h3>Como você prefere pagar?</h3>
+                    <button id="select-pix-btn" class="btn btn-green">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256"><path fill="currentColor" d="M232.23,88.23,167.77,23.77a20,20,0,0,0-28.28,0L88.23,75a4,4,0,0,1-5.66,0L23.77,16.23a20,20,0,0,0-28.28,0L-4.77,16a20,20,0,0,0,0,28.28l58.79,58.79a4,4,0,0,1,0,5.66L-.51,167.51a20,20,0,0,0,0,28.28l.26.26a20,20,0,0,0,28.28,0L87,137.23a4,4,0,0,1,5.66,0l51.26,51.26a20,20,0,0,0,28.28,0L231,129.71a4,4,0,0,1,5.66,0l19.51,19.52a20,20,0,0,0,28.28,0l.26-.26a20,20,0,0,0,0-28.28L226,162a4,4,0,0,1,0-5.66l58.79-58.79a20,20,0,0,0,0-28.28ZM20.49,37.51,79,96.05a12,12,0,0,0,17,0l51.26-51.26L164.49,27.51,105.95,86.05a12,12,0,0,0,0,17l58.54,58.53-17,17-58.54-58.54a12,12,0,0,0-17,0L72.49,178.49,20.49,126.49,86.05,70.93a12,12,0,0,0,0-17ZM235,143.51,218,160.49l-58.54-58.54a12,12,0,0,0-17,0l-17,17,58.54,58.54a12,12,0,0,0,17,0l17-17,17,17-17,17-17-17a12,12,0,0,0-17,0L114.93,235,97.95,218l58.54-58.54a12,12,0,0,0,0-17L97.95,83.93l17-17,58.54,58.54a12,12,0,0,0,17,0L235,80.93Z"/></svg>
+                        PIX (Reais R$)
+                    </button>
+                    <button id="select-stripe-btn" class="btn btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2M4 6h16v2H4zm0 4h16v6H4z"/></svg>
+                        Cartão Internacional (Dólar US$)
+                    </button>
+                </div>
+            </div>
+
+            <div id="pix-section" class="pix-section">
+                <div class="timer">Seu código expira em: <span id="countdown">10:00</span></div>
+                <img id="qr-code-img" src="" alt="PIX QR Code">
+                <div class="pix-code-wrapper">
+                    <p id="pix-code-text" style="padding-right: 70px;"></p>
+                    <button id="copy-btn" class="copy-btn">Copiar</button>
+                </div>
+                <div id="copy-feedback"></div>
+                <div class="instructions">
+                    <div class="step"><div class="step-number">1</div> <p>Copie o código PIX ou escaneie o QR Code.</p></div>
+                    <div class="step"><div class="step-number">2</div> <p>Abra o app do seu banco e pague com "PIX Copia e Cola".</p></div>
+                    <div class="step"><div class="step-number">3</div> <p>Seu acesso será liberado automaticamente após o pagamento.</p></div>
+                </div>
+            </div>
+
+            <div id="stripe-section" class="stripe-section">
+                <h2>Pagamento em Dólar</h2>
+                <p>O valor foi convertido para você. Clique no botão abaixo para pagar com seu cartão internacional.</p>
+                <div class="product-info">
+                    <p style="color: var(--text-secondary); margin: 0;">Valor Sugerido:</p>
+                    <p id="product-price-usd" style="font-size: 2rem; font-weight: 700; margin-top: 0.25rem;">$0.00 USD</p>
+                </div>
+                <a id="stripe-payment-link" href="#" target="_blank" class="btn">
+                    Pagar com Cartão (USD)
+                </a>
+                <div class="instructions">
+                     <div class="step"><div class="step-number">1</div> <p>Clique no botão acima para ir ao nosso portal de pagamento seguro.</p></div>
+                     <div class="step"><div class="step-number">2</div> <p>Confirme o valor em dólar e preencha os dados do seu cartão.</p></div>
+                     <div class="step"><div class="step-number">3</div> <p>Após a confirmação, você será redirecionado para o conteúdo.</p></div>
+                </div>
+            </div>
+
+        </div>
+        <div class="footer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg>
+            Ambiente 100% Seguro
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- CONFIGURAÇÃO OBRIGATÓRIA ---
+        const CONFIG = {
+            // API e Chaves (do seu código original)
+            API_BASE_URL: 'https://novaapi-one.vercel.app',
+            SELLER_API_KEY: '73f2203f-12f1-4240-971d-9f9b83d66d5c',
+            CHECKOUT_ID: 18,
+            
+            // Aparência e Produto
+            CREATOR_NAME: 'Seu Nome Aqui', // Ex: "Maria Silva"
+            CREATOR_AVATAR_URL: 'https://i.pravatar.cc/150?img=32', // URL para uma imagem sua
+            PRODUCT_NAME: 'Acesso VIP Exclusivo', // Nome que aparece na tela inicial
+            
+            // Preço (do seu código original)
+            VALUE_TYPE: 'fixed', // 'fixed' ou 'url'
+            FIXED_VALUE_CENTS: 80, // Valor em CENTAVOS de REAL. Ex: 1990 para R$ 19,90
+            
+            // Redirecionamento e Pagamento Internacional
+            REDIRECT_URL: 'https://t.me/+bgFpfwqLlYg3N2Qx', // Link para onde o cliente vai após pagar
+            BRL_TO_USD_RATE: 5.25, // Taxa de conversão. Ex: 5.25 para 1 USD = 5.25 BRL
+            STRIPE_PAYMENT_LINK_URL: 'https://buy.stripe.com/SEU_LINK_AQUI', // SEU LINK DE PAGAMENTO DO STRIPE
+            
+            // Configurações Técnicas
+            POLLING_INTERVAL: 4000,
+            TIMER_DURATION_MINUTES: 10
+        };
+
+        // --- LÓGICA DO CHECKOUT (NÃO PRECISA EDITAR ABAIXO) ---
+        let clickId = null, transactionId = null, pixCode = '', statusCheckInterval, timerInterval, finalValueCents;
+        
+        const DOMElements = {
+            creatorName: document.getElementById('creator-name'),
+            creatorAvatar: document.getElementById('creator-avatar'),
+            productName: document.getElementById('product-name'),
+            productPriceBRL: document.getElementById('product-price-brl'),
+            productPriceUSD: document.getElementById('product-price-usd'),
+            paymentMethodSelection: document.getElementById('payment-method-selection'),
+            pixSection: document.getElementById('pix-section'),
+            stripeSection: document.getElementById('stripe-section'),
+            selectPixBtn: document.getElementById('select-pix-btn'),
+            selectStripeBtn: document.getElementById('select-stripe-btn'),
+            qrCodeImg: document.getElementById('qr-code-img'),
+            pixCodeText: document.getElementById('pix-code-text'),
+            copyBtn: document.getElementById('copy-btn'),
+            copyFeedback: document.getElementById('copy-feedback'),
+            countdown: document.getElementById('countdown'),
+            stripePaymentLink: document.getElementById('stripe-payment-link')
+        };
+
+        function displayError(message) {
+            console.error(message);
+            DOMElements.productName.textContent = 'Ocorreu um Erro';
+            DOMElements.productPriceBRL.textContent = message;
+            DOMElements.paymentMethodSelection.innerHTML = '<p>Por favor, recarregue a página e tente novamente.</p>';
+        }
+
+        function formatCurrency(cents, currency = 'BRL') {
+            const value = (cents / 100);
+            return new Intl.NumberFormat(currency === 'BRL' ? 'pt-BR' : 'en-US', {
+                style: 'currency',
+                currency: currency
+            }).format(value);
+        }
+
+        function startTimer() {
+            let time = CONFIG.TIMER_DURATION_MINUTES * 60;
+            timerInterval = setInterval(() => {
+                if (time <= 0) {
+                    clearInterval(timerInterval);
+                    if(statusCheckInterval) clearInterval(statusCheckInterval);
+                    DOMElements.countdown.textContent = 'Expirado';
+                    return;
+                }
+                time--;
+                const minutes = Math.floor(time / 60).toString().padStart(2, '0');
+                const seconds = (time % 60).toString().padStart(2, '0');
+                DOMElements.countdown.textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        async function copyPixCode() {
+            try {
+                await navigator.clipboard.writeText(pixCode);
+                DOMElements.copyFeedback.textContent = 'Código PIX copiado!';
+                setTimeout(() => DOMElements.copyFeedback.textContent = '', 2000);
+            } catch (err) {
+                DOMElements.copyFeedback.textContent = 'Falha ao copiar';
+                console.error(err);
+            }
+        }
+
+        async function checkPaymentStatus() {
+            if (!transactionId) return;
+            try {
+                const response = await fetch(`${CONFIG.API_BASE_URL}/api/pix/status/${transactionId}`, { headers: { 'x-api-key': CONFIG.SELLER_API_KEY } });
+                if (!response.ok) return;
+                const data = await response.json();
+                if (data.status === 'paid' || data.status === 'COMPLETED') {
+                    clearInterval(statusCheckInterval);
+                    clearInterval(timerInterval);
+                    window.location.href = CONFIG.REDIRECT_URL;
+                }
+            } catch (error) { console.error('Erro ao verificar status:', error); }
+        }
+        
+        async function handleGeneratePix() {
+            const btn = DOMElements.selectPixBtn;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Gerando PIX...';
+            try {
+                const response = await fetch(`${CONFIG.API_BASE_URL}/api/pix/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': CONFIG.SELLER_API_KEY }, body: JSON.stringify({ value_cents: finalValueCents, click_id: clickId }) });
+                if (!response.ok) { const errorData = await response.json(); throw new Error(errorData.message || 'Erro do servidor'); }
+                const data = await response.json();
+                
+                pixCode = data.qr_code_text;
+                transactionId = data.transaction_id;
+                DOMElements.qrCodeImg.src = data.qr_code_base64;
+                DOMElements.pixCodeText.textContent = pixCode;
+                
+                DOMElements.paymentMethodSelection.classList.add('hidden');
+                DOMElements.pixSection.style.display = 'block';
+                
+                startTimer();
+                statusCheckInterval = setInterval(checkPaymentStatus, CONFIG.POLLING_INTERVAL);
+            } catch (error) {
+                displayError(error.message || 'Não foi possível gerar o PIX.');
+                btn.innerHTML = 'Tentar PIX Novamente';
+                btn.disabled = false;
+            }
+        }
+
+        function showStripeView() {
+            const usdValue = (finalValueCents / 100) / CONFIG.BRL_TO_USD_RATE;
+            DOMElements.productPriceUSD.textContent = formatCurrency(Math.round(usdValue * 100), 'USD');
+            
+            // Importante: Adiciona um listener para rastrear o clique no botão do Stripe no Facebook Pixel
+            DOMElements.stripePaymentLink.addEventListener('click', () => {
+                fbq('track', 'InitiateCheckout', {
+                    currency: 'USD',
+                    value: usdValue.toFixed(2),
+                    content_name: CONFIG.PRODUCT_NAME
+                });
+            });
+
+            DOMElements.paymentMethodSelection.classList.add('hidden');
+            DOMElements.stripeSection.style.display = 'block';
+        }
+
+        async function initializeCheckout() {
+            try {
+                // Configuração da aparência
+                DOMElements.creatorName.textContent = CONFIG.CREATOR_NAME;
+                DOMElements.creatorAvatar.src = CONFIG.CREATOR_AVATAR_URL;
+                DOMElements.productName.textContent = `Você está adquirindo: ${CONFIG.PRODUCT_NAME}`;
+                DOMElements.stripePaymentLink.href = CONFIG.STRIPE_PAYMENT_LINK_URL;
+
+                // Lógica de preço
+                if (CONFIG.VALUE_TYPE === 'fixed') {
+                    finalValueCents = CONFIG.FIXED_VALUE_CENTS;
+                    if (!finalValueCents) return displayError('Valor do produto não configurado.');
+                } else {
+                    const urlValue = new URLSearchParams(window.location.search).get('value');
+                    if (!urlValue) return displayError('Valor não fornecido (ex: ?value=1990).');
+                    finalValueCents = parseInt(urlValue, 10);
+                }
+                DOMElements.productPriceBRL.textContent = formatCurrency(finalValueCents, 'BRL');
+                
+                // Rastreamento de clique (do seu código original)
+                const urlParams = new URLSearchParams(window.location.search);
+                const bodyPayload = { sellerApiKey: CONFIG.SELLER_API_KEY, checkoutId: CONFIG.CHECKOUT_ID, referer: document.referrer, user_agent: navigator.userAgent, fbclid: urlParams.get('fbclid'), fbp: document.cookie.split('; ').find(row => row.startsWith('_fbp='))?.split('=')[1], fbc: document.cookie.split('; ').find(row => row.startsWith('_fbc='))?.split('=')[1], utm_source: urlParams.get('utm_source'), utm_campaign: urlParams.get('utm_campaign'), utm_medium: urlParams.get('utm_medium'), utm_content: urlParams.get('utm_content'), utm_term: urlParams.get('utm_term') };
+                Object.keys(bodyPayload).forEach(key => (bodyPayload[key] === null || bodyPayload[key] === undefined) && delete bodyPayload[key]);
+                
+                const clickResponse = await fetch(CONFIG.API_BASE_URL + '/api/registerClick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyPayload) });
+                if (!clickResponse.ok) console.warn('Falha ao rastrear o acesso.');
+                else {
+                    const clickData = await clickResponse.json();
+                    clickId = clickData.click_id;
+                }
+
+                // Event Listeners
+                DOMElements.selectPixBtn.addEventListener('click', handleGeneratePix);
+                DOMElements.selectStripeBtn.addEventListener('click', showStripeView);
+                DOMElements.copyBtn.addEventListener('click', copyPixCode);
+
+            } catch (error) { displayError(error.message); }
+        }
+        
+        initializeCheckout();
+    });
+    </script>
+</body>
+</html>
